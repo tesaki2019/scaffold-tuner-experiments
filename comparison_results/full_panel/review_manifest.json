@@ -1,0 +1,20 @@
+{
+  "comparison_results/full_panel/common_applicable.csv": "62c39b6f719f7d1462a204212bf7ea2cfc64f10d9f94ed0e02ace26fa9e9d980",
+  "comparison_results/full_panel/execution_notes.json": "8b70a07286dfc6388c3f4fad5f252cdf02f14459600e8667f333e9550d0f8778",
+  "comparison_results/full_panel/main_budget_7.png": "c4ea899ca1e16f8c1eaba0420769e1be1a4ab2fc638d8d96dddd9ceb4c2aee82",
+  "comparison_results/full_panel/main_budget_8.png": "5e5c6e14fb92e0405569feb1b2bfbd0b441e247b0012fc45df2b0f7cfa2362ff",
+  "comparison_results/full_panel/main_strict_success.png": "0fa762df48e58fb04d9adb9434c3b69a6e57d4015f201df06ab6763a6672e77d",
+  "comparison_results/full_panel/main_success.png": "b6a6561ae66c718a216a2b6c1bbd600787ed79f76824e6fb799691424c0788fc",
+  "comparison_results/full_panel/method_summary.csv": "ac4ac8d259994f1839bbb6580a9ff852550a14eb852d31acf9b404ebea4ced18",
+  "comparison_results/full_panel/paired_differences.csv": "941d0a3bc28742a73f72b9bf645bdab388c36cc230688e63cfc43c5a67f96fb2",
+  "comparison_results/full_panel/paired_hypothesis.csv": "7cd1bc513723f39f89384434b50fecd61fcc7d61ac8db2f6a3e38148f519a95e",
+  "comparison_results/full_panel/per_parent_task.csv": "f72efd9939818f7a76ab679fdaa90045ef637f1ad78b07582162554b12f7abc5",
+  "comparison_results/full_panel/per_seed_summary.csv": "3d308ead2c9a25bd5436686a41eb244a9a6e1aa4cda0b132c51a42ddc1879073",
+  "comparison_results/full_panel/publication_status.json": "2b4cb2ed3437d796d01f9d4f9d162b4bf08994dd9e3c34b2e44ecc5b944175eb",
+  "comparison_results/full_panel/resource_costs.csv": "3a8b374ad3afa52af335455af11893979b25268a6040fc7c69d433809d42a241",
+  "comparison_results/full_panel/run_status.csv": "d76f1d2473931d4b0683c419244d6ada64ff1d1b2aa788391fcc8ecd1c940b5b",
+  "comparison_runs/st_50/manifest.json": "014c4b36768419aebc1d0c55f9fc22b931666c11b23151ec2398ac9db16a59c5",
+  "comparison_runs/mmpa_50_1042/manifest.json": "26a3488ffbf51d2278f2c9dc44edf0c152cc144af86375bd0fe00e6c92975790",
+  "comparison_runs/mmpa_50_1043/manifest.json": "410b5e676a52496684bb587425bdddeced28eb47157629d65bbe1bc79ceb950c",
+  "comparison_runs/mmpa_50_1044/manifest.json": "fc04348341be1d42ea0dc63852685f1303e90388ae2c556ba9a4101e4ff884dc"
+}

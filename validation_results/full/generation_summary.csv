@@ -1,0 +1,11 @@
+,value
+parents,1000.0
+parents_with_any_candidate,1000.0
+attempts,338558.0
+unique_parent_product_pairs,285003.0
+rejected,2426.0
+unchanged,1559.0
+duplicate,49570.0
+median_unique_per_parent,283.0
+median_generation_seconds_per_parent,0.5480761839999673
+exact_murcko_fraction,0.667277186555931

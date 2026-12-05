@@ -32,3 +32,23 @@ output.png
 # Local clone of scaffold-tuner
 external/scaffold-tuner/
 external/reinvent4_priors/*.prior
+
+# Validation local outputs
+external_runs/
+validation_results/smoke_*/
+validation/01_validation_executed.ipynb
+
+# External resource databases and model checkpoints are rebuilt/downloaded locally.
+resources/*
+!resources/README.md
+comparison_runs/libinvent_jobs/
+comparison_runs/*_2/
+comparison_results/smoke_*/
+
+# Local diagnostic logs and restart fragments (publish consolidated audit tables).
+local_logs/
+.pytest_cache/
+optimization_results/crem_r*_s*_i*_*.csv
+optimization_results/crem_r*_s*_i*_*.json
+validation/*_executed.ipynb
+comparison/*_executed.ipynb

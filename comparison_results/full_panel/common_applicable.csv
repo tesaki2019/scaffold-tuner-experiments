@@ -1,0 +1,19 @@
+task,method,n_common,success,strict_success
+AR +1,MMPA (single-cut),50,1.0,0.54
+AR +1,Scaffold-tuner,50,1.0,0.24
+HBA +1,MMPA (single-cut),50,1.0,0.22
+HBA +1,Scaffold-tuner,50,1.0,0.32
+HBA -1,MMPA (single-cut),50,0.6333333333333333,0.12
+HBA -1,Scaffold-tuner,50,0.7,0.0
+HBD +1,MMPA (single-cut),50,1.0,0.24
+HBD +1,Scaffold-tuner,50,1.0,0.18
+"HBD +1, HBA +1",MMPA (single-cut),50,1.0,0.2866666666666667
+"HBD +1, HBA +1",Scaffold-tuner,50,1.0,0.32
+"HBD +1, HBA 0",MMPA (single-cut),50,0.6533333333333333,0.24
+"HBD +1, HBA 0",Scaffold-tuner,50,1.0,0.18
+HBD -1,MMPA (single-cut),50,0.6533333333333333,0.4266666666666667
+HBD -1,Scaffold-tuner,50,0.74,0.52
+RotB +1,MMPA (single-cut),50,1.0,1.0
+RotB +1,Scaffold-tuner,50,1.0,1.0
+RotB -1,MMPA (single-cut),50,0.5733333333333334,0.3333333333333333
+RotB -1,Scaffold-tuner,50,0.62,0.36

@@ -1,0 +1,17 @@
+{
+  "seed": 1042,
+  "source_rows": 100000,
+  "development_rows": 1000,
+  "holdout_rows": 1000,
+  "shared_development_ids": 0,
+  "shared_development_connectivity": 0,
+  "parents_with_shared_development_scaffold": 277,
+  "unique_holdout_scaffolds": 814,
+  "rdkit": "2025.09.4",
+  "sha256": {
+    "chembl_1000_parents.csv": "ae761dfbdb563680d14e167527e026a49ef5c9a1454fa4d2ea872cf6e1821755",
+    "chembl_parent_candidates.csv": "4aeebb3a1e902978895fc7e209b4ed97e398dab28521a5afee93bdc5e970c349",
+    "chembl_holdout_v2_1_2.csv": "de41bceffcd9072a2d0b19737eefa650a6876f939b0e63eea7cdf6af32f6ecea"
+  },
+  "note": "Same supplied ChEMBL candidate snapshot; molecule-disjoint, not an external or scaffold-disjoint set. Source release and extraction date not verified."
+}

@@ -1,0 +1,5 @@
+method,seed,both_success
+MMPA (single-cut),1042,0.66
+MMPA (single-cut),1043,0.64
+MMPA (single-cut),1044,0.66
+Scaffold-tuner,0,1.0

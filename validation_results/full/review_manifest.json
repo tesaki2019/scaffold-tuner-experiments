@@ -1,0 +1,11 @@
+{
+  "generation_per_parent.csv": "e9e02ba2c0b8b82663a12ece4b34dff6478f13f90db835df579afef92fa62dc0",
+  "task_per_parent.csv": "c6d9214175273185f853a020ccb22ae3ace631f9f125baba7ef131f72051a234",
+  "run_metadata.json": "f56d2c3a4a7eb2620b566cf6ee46d15cac3c170eec0cea86258373f11fd3d5e4",
+  "task_summary.csv": "bc245304d54cf01478a6fb5887e449bf818d5e02622a9bc6040b86e51a8374a5",
+  "generation_summary.csv": "e977326f2b11d3577c2660b5b1d8a84bdb23c7bac7582eadcd28181bc22fc85d",
+  "coverage.png": "8c7e22b9d1c342758248ce09532101377a7dcd9436e72666a03c458a3c41e324",
+  "random_order_coverage.csv": "ccb32161c2897d5478a2e48a2e908f020e30d3bd026199a29a057cef6fb2b1ab",
+  "candidate_budget.png": "9df46e6a24069ecfb0eae66b6092ea235104df1ee858e404688f1d40a6a52210",
+  "paired_hypothesis_coverage.csv": "33b02b2ddd3f666577947e41a2506f56f0c6e3fb6272a71789b75e017c911f7d"
+}
