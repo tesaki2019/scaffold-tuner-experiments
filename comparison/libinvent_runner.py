@@ -75,7 +75,7 @@ rate = 0.0001
 chkpt_file = "agent.chkpt"
 termination = "simple"
 max_score = 1.0
-min_steps = {steps}
+min_steps = {steps - 1}
 max_steps = {steps}
 [stage.scoring]
 type = "geometric_mean"
@@ -105,6 +105,8 @@ def read_csv(folder,mode):
     cols={c.strip().lower().replace(' ','_'):c for c in df.columns}
     if 'smiles' not in cols:raise RuntimeError(f'No SMILES column: {list(df.columns)}')
     if mode=='rl':
+        if 'total_score' not in cols and 'score' in cols:
+            cols['total_score'] = cols['score']
         if 'step' not in cols or 'total_score' not in cols:raise RuntimeError(f'No RL step or score column: {list(df.columns)}')
         df=df.sort_values(cols['step'],kind='stable')
     return df,cols
