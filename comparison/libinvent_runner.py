@@ -137,7 +137,30 @@ def run_job(exe,prior,folder,smi,inputs,seed,device,mode,request=None,steps=32,b
         score=make_reward(smi,request)
         observed=pd.to_numeric(df[cols['total_score']],errors='raise').to_numpy()
         expected=np.array([score(s) for s in df[cols['smiles']]])
-        if not np.allclose(observed,expected,atol=1e-3,rtol=1e-4):raise RuntimeError('RL reward and independent oracle disagree')
+        state = pd.to_numeric(df['SMILES_state'], errors='raise').to_numpy()
+        if not np.isin(state, [0, 1, 2]).all():
+            raise RuntimeError('Unknown REINVENT SMILES state')
+
+        valid = np.isin(state, [1, 2])
+
+        raw_score = pd.to_numeric(
+            df['Descriptor reward (raw)'], errors='coerce'
+        ).to_numpy()
+
+        if not np.allclose(
+            raw_score[valid], expected[valid],
+            atol=1e-3, rtol=1e-4
+        ):
+            raise RuntimeError('Raw RL reward and independent oracle disagree')
+
+        # REINVENT masks invalid and batch-duplicate molecules.
+        expected_total = np.where(state == 1, expected, 0.0)
+
+        if not np.allclose(
+            observed, expected_total,
+            atol=1e-3, rtol=1e-4
+        ):
+            raise RuntimeError('Masked RL score and independent oracle disagree')
         if not (folder/'agent.chkpt').is_file():raise RuntimeError('RL checkpoint missing')
     csv_path=folder/'sampling.csv' if mode=='prior' else next(folder.glob('rl*.csv'))
     meta=dict(fingerprint=fingerprint,seconds=seconds,csv_name=csv_path.name,csv_sha256=sha(csv_path),
