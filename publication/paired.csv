@@ -1,0 +1,49 @@
+panel,comparator,metric,ST_minus_other_pp,low95,high95
+Full (50),CReM,prefix_100,14.1481,11.1111,17.1111
+Full (50),CReM,strict_prefix_100,10.1481,4.5926,15.7778
+Full (50),CReM,random_100,6.3032,4.2086,8.2299
+Full (50),CReM,strict_random_100,3.9879,0.9771,7.0678
+Full (50),CReM,success,0.2963,-0.6667,1.1852
+Full (50),CReM,strict_success,-10.5926,-16.8907,-4.5926
+Full (50),MMPA,prefix_100,14.4444,11.1111,17.7037
+Full (50),MMPA,strict_prefix_100,13.8519,7.9259,20.0000
+Full (50),MMPA,random_100,14.8910,12.0051,17.7570
+Full (50),MMPA,strict_random_100,8.3661,5.6892,11.2558
+Full (50),MMPA,success,6.0741,3.9259,8.3704
+Full (50),MMPA,strict_success,-3.1852,-8.0741,1.7778
+Full (50),LibINVENT prior,prefix_100,8.5926,4.2963,14.0741
+Full (50),LibINVENT prior,strict_prefix_100,12.8148,7.7778,17.8519
+Full (50),LibINVENT prior,random_100,9.4433,5.5376,14.6790
+Full (50),LibINVENT prior,strict_random_100,7.7793,4.7778,10.8867
+Full (50),LibINVENT prior,success,5.8519,2.0000,11.3333
+Full (50),LibINVENT prior,strict_success,6.6667,1.1852,12.2222
+Full (50),LibINVENT + RL,prefix_100,8.8148,4.5185,14.3704
+Full (50),LibINVENT + RL,strict_prefix_100,12.3704,7.4074,17.4074
+Full (50),LibINVENT + RL,random_100,3.9127,-0.0840,9.4117
+Full (50),LibINVENT + RL,strict_random_100,0.4027,-2.7336,3.6970
+Full (50),LibINVENT + RL,success,3.5556,0.0000,8.8889
+Full (50),LibINVENT + RL,strict_success,-20.5926,-27.0370,-14.3704
+Common (48),CReM,prefix_100,14.5062,11.4969,17.5154
+Common (48),CReM,strict_prefix_100,10.6481,4.9383,16.5123
+Common (48),CReM,random_100,6.5810,4.6642,8.3495
+Common (48),CReM,strict_random_100,4.0423,0.8930,7.2659
+Common (48),CReM,success,0.3086,-0.3858,1.0031
+Common (48),CReM,strict_success,-10.4167,-16.9753,-4.2438
+Common (48),MMPA,prefix_100,14.9691,11.7284,18.2099
+Common (48),MMPA,strict_prefix_100,14.5062,8.3333,20.9105
+Common (48),MMPA,random_100,15.5196,12.7257,18.3314
+Common (48),MMPA,strict_random_100,8.5290,5.7763,11.5115
+Common (48),MMPA,success,6.3272,4.1667,8.6420
+Common (48),MMPA,strict_success,-3.3179,-8.4105,1.8519
+Common (48),LibINVENT prior,prefix_100,5.2469,3.2407,7.1759
+Common (48),LibINVENT prior,strict_prefix_100,12.6543,7.4846,17.9784
+Common (48),LibINVENT prior,random_100,6.2260,4.6531,7.6900
+Common (48),LibINVENT prior,strict_random_100,7.0944,4.1567,10.1815
+Common (48),LibINVENT prior,success,2.3920,1.4660,3.3951
+Common (48),LibINVENT prior,strict_success,5.7870,0.3086,11.5741
+Common (48),LibINVENT + RL,prefix_100,5.4784,3.4722,7.4846
+Common (48),LibINVENT + RL,strict_prefix_100,12.1914,7.0216,17.5926
+Common (48),LibINVENT + RL,random_100,0.4649,-0.7542,1.5656
+Common (48),LibINVENT + RL,strict_random_100,-0.5895,-3.5757,2.4775
+Common (48),LibINVENT + RL,success,0.0000,0.0000,0.0000
+Common (48),LibINVENT + RL,strict_success,-22.6080,-28.7809,-16.9753
