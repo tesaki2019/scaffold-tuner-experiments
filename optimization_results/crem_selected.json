@@ -1,0 +1,31 @@
+{
+  "selected": {
+    "radius": 2,
+    "max_size": 4,
+    "inc": 5
+  },
+  "grid_sha256": "cad58bac99a678f70461b6c61baaa891f547e485e3fd4ab5bddf9e33e274e30a",
+  "development_sha256": "192c6547257792934c97f6f2c418373a9396db697a0518fc3a5002fa93e77e8b",
+  "test_sha256": "359200e54f62c024cefbd910ff1e8bf7859098cbaa7a4eafc5f8581e037c00d1",
+  "extra": {
+    "settings": {
+      "version": "0.3.2",
+      "radii": [
+        1,
+        2,
+        3
+      ],
+      "frag_mode": "acyclic",
+      "max_heavy_atoms": 16,
+      "keep_stereo": false,
+      "mode": 0,
+      "source_sha256": "4aeebb3a1e902978895fc7e209b4ed97e398dab28521a5afee93bdc5e970c349",
+      "holdout_sha256": "de41bceffcd9072a2d0b19737eefa650a6876f939b0e63eea7cdf6af32f6ecea",
+      "rdkit": "2025.09.4"
+    },
+    "training_unique": 90983,
+    "reference_sha256": "66e67b37d47dae342d7671abbb0e291721e648e81e578a91751c835c43be7741",
+    "db_sha256": "b8258573e9dbe4cc9604887c190d5eea3122a794755072044e34d3c89cffc7bb",
+    "build_seconds": 2983.344393543899
+  }
+}

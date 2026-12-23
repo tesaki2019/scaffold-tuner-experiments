@@ -94,7 +94,7 @@ def test_concise_plots(tmp_path):
     # Use actual saved summary; only display/output policy is tested.
     old = tmp_path/'SI_success.png'
     old.touch()
-    table = pd.read_csv(RESULTS/'full_panel'/'method_summary.csv')
+    table = pd.read_csv(ROOT/'publication/data/per_parent_task.csv').groupby(['method','task'],as_index=False).mean(numeric_only=True)
     plots(table, tmp_path)
     assert {p.name for p in tmp_path.glob('*.png')} == {
         'main_success.png','main_strict_success.png','main_budget_7.png','main_budget_8.png'}
@@ -113,3 +113,28 @@ def test_local_logging(tmp_path, monkeypatch, capsys):
         raise ValueError('test error')
     with pytest.raises(ValueError, match='test error'):
         presentation.run_logged('failure', fail)
+
+@pytest.mark.parametrize("method,keys,count,n", [
+    ("crem", ["radius","max_size","inc"], 27, 1350),
+    ("rl", ["steps"], 3, 45),
+])
+def test_frozen_grid(method,keys,count,n):
+    from optimization import load_selection, OUT
+    meta=load_selection(method)
+    grid=pd.read_csv(OUT/f"{method}_grid.csv")
+    assert len(grid)==count and not grid.duplicated(keys).any()
+    assert grid.errors.eq(0).all() and grid.n.eq(n).all()
+    best=grid.sort_values(["success","strict","similarity","seconds"]+keys,
+        ascending=[False,False,False,True]+[True]*len(keys)).iloc[0]
+    assert best[keys].to_dict()==meta["selected"]
+
+def test_frozen_panel():
+    folder=ROOT/"publication/data"
+    rows=pd.read_csv(folder/"per_parent_task.csv")
+    assert len(rows)==5850 and not rows.duplicated(["parent_id","method","seed","task"]).any()
+    assert set(rows.parent_id)==set(pd.read_csv(PANEL).parent_id)
+    errors=rows[rows.status!="completed"]
+    assert len(errors)==108 and set(errors.parent_id)=={"CHEMBL308212","CHEMBL37731"}
+    assert not errors.success.any()
+    assert len(pd.read_csv(folder/"input_errors.csv"))==60
+    assert sha(folder/"input_errors.csv")==sha(RESULTS/"fair_review/input_errors.csv")

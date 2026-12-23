@@ -1,0 +1,15 @@
+{
+  "selected": {
+    "steps": 32
+  },
+  "grid_sha256": "236ab430bc5b70395dfb1e5f0a227646f4e4ee2637ea09f5e1118f28616a4646",
+  "development_sha256": "192c6547257792934c97f6f2c418373a9396db697a0518fc3a5002fa93e77e8b",
+  "test_sha256": "359200e54f62c024cefbd910ff1e8bf7859098cbaa7a4eafc5f8581e037c00d1",
+  "extra": {
+    "prior_sha256": "03e6cbe8a53e59a4ac3aa6728d041f1957bdd07b5eefdf2cfc5c8591036075af",
+    "device": "cpu",
+    "seed": 1042,
+    "n_parents": 5,
+    "budget_nominal": 1000
+  }
+}

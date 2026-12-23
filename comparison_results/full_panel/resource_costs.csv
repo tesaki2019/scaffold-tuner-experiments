@@ -1,5 +1,0 @@
-run,method,seed,parent_task_jobs,generator_seconds,reported_rows,known_attempts,resource_build_seconds,resource_note
-st_50,Scaffold-tuner,0,50,23.165233290999993,13199,15800,,Build cost is shared across repeated seeds; do not sum it repeatedly.
-mmpa_50_1042,MMPA (single-cut),1042,50,12.979798859000425,42557,42557,204.84936112500003,Build cost is shared across repeated seeds; do not sum it repeatedly.
-mmpa_50_1043,MMPA (single-cut),1043,50,13.777664726000012,42557,42557,204.84936112500003,Build cost is shared across repeated seeds; do not sum it repeatedly.
-mmpa_50_1044,MMPA (single-cut),1044,50,13.021695050000744,42557,42557,204.84936112500003,Build cost is shared across repeated seeds; do not sum it repeatedly.

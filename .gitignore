@@ -52,3 +52,9 @@ optimization_results/crem_r*_s*_i*_*.csv
 optimization_results/crem_r*_s*_i*_*.json
 validation/*_executed.ipynb
 comparison/*_executed.ipynb
+
+# Local regeneration only
+comparison_runs/
+comparison_results/full_panel/
+resources/*.prior
+.review/
