@@ -39,4 +39,9 @@ python -m jupyterlab publication/analysis.ipynb
 4. [Input failures](comparison/04_fair_comparison.ipynb) — full and common panels.
 5. [Sensitivity](comparison/05_sensitivity.ipynb) — nonzero starting counts, output caps and HBA −1 diagnostics.
 
-See [protocol](COMPARISON_PROTOCOL.md) and [environment setup](REPRODUCE.md). The public snapshot does not include raw generator logs, model weights or databases. Source: [ChEMBL](https://www.ebi.ac.uk/chembl/), EMBL-EBI. The original release and extraction date are unconfirmed.
+See [protocol](COMPARISON_PROTOCOL.md) and [environment setup](REPRODUCE.md). The public snapshot does not include raw generator logs, model weights or databases. Source: [ChEMBL](https://www.ebi.ac.uk/chembl/), EMBL-EBI.
+### ChEMBL data provenance
+
+The [100,000 candidate records](data/chembl_parent_candidates.csv) were collected in summer 2026 using the ChEMBL web resource client. The timing is consistent with ChEMBL 37, but neither the exact retrieval date nor the database release was recorded. September 11, 2026 is the date of the [first commit containing this file](https://github.com/tesaki2019/scaffold-tuner-experiments/commit/b26ef2a), not the retrieval date.
+
+Use the archived CSV rather than querying the live API. Compare the output of `shasum -a 256 data/chembl_parent_candidates.csv` with [the recorded SHA-256](data/holdout_metadata.json).

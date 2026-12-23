@@ -2,7 +2,7 @@
 
 ## Purpose and evaluation population
 
-The question is whether a small, deterministic local editing pool can translate descriptor hypotheses into explicit molecules with limited collateral changes, not whether it is the best general-purpose generator. The 1,000-parent internal validation includes both panels. For computationally feasible external comparisons, use the first 50 parents without specified atom or bond stereo in the frozen 1,000-parent sequence; the rule is independent of observed generation results. Do not generalize this connectivity-level panel to chiral chemistry or independent sources. The parent IDs and SMILES are published in `data/comparison_panel.csv`. The provided ChEMBL snapshot's upstream release is unknown and must be resolved before publication.
+The question is whether a small, deterministic local editing pool can translate descriptor hypotheses into explicit molecules with limited collateral changes, not whether it is the best general-purpose generator. The 1,000-parent internal validation includes both panels. For computationally feasible external comparisons, use the first 50 parents without specified atom or bond stereo in the frozen 1,000-parent sequence; the rule is independent of observed generation results. Do not generalize this connectivity-level panel to chiral chemistry or independent sources. The parent IDs and SMILES are published in `data/comparison_panel.csv`. The source CSV was first committed on September 11, 2026 (b26ef2a). The exact retrieval date and release are unverified; see [data provenance](README.md#chembl-data-provenance).
 
 ## Methods
 
