@@ -28,7 +28,10 @@ def _examples(common, earlier):
     requests = tasks[-2:]
     st = common.loc[(common.method == names[0]) & common.task.isin(requests) & common.success]
     count = st.groupby('parent_id').task.nunique()
-    pid = min(count.index[count == 2], key=lambda s: int(s.removeprefix('CHEMBL')))
+    eligible = count.index[count == 2]
+    if len(eligible) != common.parent_id.nunique():
+        raise ValueError('Not all common parents met both HBD +1 requests as reported.')
+    pid = min(eligible, key=lambda s: int(s.removeprefix('CHEMBL')))
     panel = frozen_csv(PANEL, '359200e54f62c024cefbd910ff1e8bf7859098cbaa7a4eafc5f8581e037c00d1')
     panel = panel.set_index('parent_id')
     parent = Chem.MolFromSmiles(panel.at[pid, 'smiles'])

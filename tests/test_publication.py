@@ -78,3 +78,49 @@ def test_final_summary(monkeypatch):
         [366.4, 87.19, 29.17],
         [5614.9, 89.58, 57.56],
     ]
+
+
+def test_full_panel_axes(monkeypatch, tmp_path):
+    """Every S1 panel shows the four K values and the original full-panel rates."""
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'publication'))
+    with patch.dict(sys.modules):
+        sys.modules.pop('report', None)
+        import figures as fig
+        budget = fig.budgets(fig.panels())
+        full = budget[budget.panel == 'Full (50)']
+        with patch.object(fig, 'save') as save:
+            fig.plot_full(full, tmp_path / 'FigS1.tif')
+            canvas = save.call_args.args[0]
+    try:
+        assert len(canvas.axes) == 4
+        for ax, metric in zip(canvas.axes, ['prefix', 'random', 'strict_prefix', 'strict_random']):
+            assert [t.get_text() for t in ax.get_xticklabels()] == ['10', '100', '500', '1,000']
+            assert all(t.get_fontsize() == 8 for t in ax.get_yticklabels())
+            for i, method in enumerate(fig.names):
+                rates = full[full.method == method].groupby('k')[metric].mean()
+                assert ax.lines[2*i].get_ydata() == pytest.approx(100 * rates.to_numpy())
+    finally:
+        fig.plt.close(canvas)
+
+
+def test_figure2_markers(monkeypatch, tmp_path):
+    """Both outcomes in Fig. 2 use the same five filled circles as the method key."""
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'publication'))
+    with patch.dict(sys.modules):
+        sys.modules.pop('report', None)
+        import figures as fig
+        with patch.object(fig, 'save') as save:
+            fig.plot_curves(fig.panels()['Common (48)'], tmp_path / 'Fig2.tif')
+            canvas = save.call_args.args[0]
+    try:
+        key = canvas.legends[0].get_lines()
+        assert len(key) == 5
+        for ax in canvas.axes:
+            dots = [line for line in ax.lines if line.get_zorder() == 4]
+            assert len(dots) == 10
+            assert [d.get_markerfacecolor() for d in dots] == [
+                item.get_markerfacecolor() for item in key for _ in range(2)]
+            assert all(d.get_marker() == 'o' and d.get_markerfacecolor() in fig.COLORS
+                       and d.get_markersize() == key[0].get_markersize() for d in dots + key)
+    finally:
+        fig.plt.close(canvas)

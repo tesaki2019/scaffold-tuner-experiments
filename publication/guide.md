@@ -30,11 +30,11 @@ Source: [evaluation rows](data/per_parent_task.csv), [input audit](data/input_er
 
 | Figure | Parents | What is plotted |
 |---|---:|---|
-| 1 | 48 | (a) Mean number of unique eligible products per parent and request (log scale; Table S2). (b) Success and strict success with all outputs (Table 1). The first four settings reused each pool across nine requests; RL generated a separate pool per request. Pool size does not measure computational cost. |
-| 2 | 48 | Mean success and strict success (%) at K = 10, 100, 500 and 1,000. Panel a uses the reported order; panel b gives expected rates for random draws from the final unique pool. Colors and symbols identify settings. Solid lines show success, dashed lines strict success. Points are offset horizontally within each K to separate the 95% parent-bootstrap intervals. Table 1 reports complete outputs. |
+| 1 | 48 | (a) Mean number of unique eligible products per parent and request (linear scale; Table S2). (b) Success and (c) strict success with all outputs (Table 1). Both percentages use all 48 parents, not just the successful cases. The first four settings reused each pool across nine requests; RL generated a separate pool per request. Pool size does not measure computational cost. |
+| 2 | 48 | Mean success and strict success (%) at K = 10, 100, 500 and 1,000. Panel a uses the reported order; panel b gives expected rates for random draws from the final unique pool. All markers are filled circles. Colors identify settings, which appear from left to right in legend order at each K. Solid lines show success, dashed lines strict success. Points are offset horizontally within each K to separate the 95% parent-bootstrap intervals. Table 1 reports complete outputs. |
 | 3 | 48 | Nine requests at the first 100 outputs. The preview above uses the same values in a different layout. |
-| 4 | 1 | CHEMBL14562 and five top-ranked HBD +1, HBA 0 matches. The parent was selected using Scaffold-tuner results. Other settings use seed 1042. |
-| S1 | 50 | Four fixed output limits, including both failed inputs as non-successes. |
+| 4 | 1 | For all 48 common parents, Scaffold-tuner matched both HBD +1 requests (HBA unchanged or HBA +1). We selected the lowest numerical ChEMBL ID (CHEMBL14562). The five top-ranked matches for HBD +1 with unchanged HBA illustrate edits, not relative performance. Stochastic settings use seed 1042. |
+| S1 | 50 | Success (a, b) and strict success (c, d) at all four limits. Left: reported order. Right: random draws from the final pool. Points are offset within each K as in Fig. 2. Both failed inputs count as non-successes. |
 
 [Table S3](table_s3.csv) gives the median, first and third quartiles and number of successful runs for the top-ranked match from all outputs, by request and setting (48 common parents). A parent can contribute once per request for Scaffold-tuner and up to three times for the other settings. These are conditional similarities, not success rates or independent replicates.
 
