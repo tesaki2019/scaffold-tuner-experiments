@@ -58,6 +58,23 @@ def budgets(panels):
     return pd.concat(rows).reset_index()
 
 
+def write_table_s3(common):
+    """One top-ranked similarity per successful parent–request–seed run."""
+    assert common.parent_id.nunique() == 48
+    assert common.success.equals(common.top1_similarity.notna())
+    hits = common.loc[common.success]
+    assert hits.top1_similarity.between(0, 1).all()
+    by_cell = hits.groupby(['task', 'method']).top1_similarity
+    rows = []
+    for task in tasks:
+        for method, label in zip(names, labels):
+            x = by_cell.get_group((task, method))
+            q1, median, q3 = np.quantile(x, [.25, .50, .75])
+            rows.append([task, label, median, q1, q3, len(x)])
+    table = pd.DataFrame(rows, columns=['request', 'method', 'median', 'q1', 'q3', 'n'])
+    table.to_csv(HERE / 'table_s3.csv', index=False, float_format='%.3f')
+
+
 def table4():
     """Optional HBA −1 diagnostic. HA denotes heteroatom count, not heavy atoms."""
     h = frozen_csv(HERE / 'data/hba.csv',
@@ -119,6 +136,7 @@ def rebuild_report(panels, budget):
     """Rebuild the original public report files; the figures CLI never calls this."""
     budget.to_csv(HERE / 'budget.csv', index=False, float_format='%.10g')
     intervals(panels)
+    write_table_s3(panels['Common (48)'])
     with plt.ioff(), plt.rc_context(plt.rcParamsDefault):
         figure(panels['Common (48)'])
     template = (HERE / 'guide.md').read_text(encoding='utf-8')

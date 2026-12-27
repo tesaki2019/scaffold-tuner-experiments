@@ -86,7 +86,7 @@ def _draw(mol, core, earlier, press):
 
 
 def plot_structures(common, output, *, earlier=False):
-    """Figure 3 (five methods/settings), or the earlier Figure 1 (two ST requests)."""
+    """Figure 4 (five methods/settings), or the earlier Figure 1 (two ST requests)."""
     press = output.suffix == ".tif"
     examples, core = _examples(common, earlier)
     with plt.rc_context():

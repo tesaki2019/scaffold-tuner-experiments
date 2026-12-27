@@ -20,28 +20,28 @@ Four approaches, five settings, nine requests. **Success** means at least one ca
 - [Decrements with starting count ≥1](data/decrements.csv) · [HBA audit](data/hba.csv) · [Exploratory nitrile context](data/context.csv). The 1,000-parent context includes the 50 and is not independent validation. The nine-task mean retains impossible decrements for all methods.
 - The full-panel input failures involve CHEMBL308212 (P) and CHEMBL37731 (I) in this LibINVENT setup. Six failed prior jobs each cover nine tasks; 54 RL jobs each cover one. No alternative inputs or retries were substituted. The original complete-run check remains false. Earlier completed-only summaries are not the five-setting comparison shown here.
 - Scaffold-tuner v2.1.2 used one deterministic run. Other settings used seeds 1042–1044. CReM used radius 2, max_size 4, inc 5; RL used 32 steps. RL generated separately per request; the others reused parent pools. Output counts do not match compute, unique structures, or elapsed time. Core containment does not imply identical Murcko scaffolds.
-- Average seeds within each parent and task, then weight tasks and parents equally. Intervals resample paired parents 20,000 times (seed 20261222; percentile limits; ST minus comparator in percentage points). They condition on the observed seeds, without multiplicity adjustment. The common subset, 100-output focus and sensitivity analyses are exploratory; inspect all cutoffs. No activity or docking benefit was tested.
+- Average seeds within each parent and task, then weight tasks and parents equally. Both interval types use the same 20,000 parent resamples (seed 20261222; percentile limits). Table 3 reports paired differences (ST minus comparator, percentage points); Fig. 2 shows pointwise 95% intervals for each rate, not for the differences. They condition on the observed seeds, without multiplicity adjustment. The common subset, 100-output focus and sensitivity analyses are exploratory; inspect all cutoffs. No activity or docking benefit was tested.
 
 ### Reproduce the figures
 
-Use [GitHub Actions or Python 3.12](../README.md#reproduce-the-three-main-figures-and-two-si-figures). The [manual workflow](../.github/workflows/figures.yml) and the notebook call the same plotting code. From the repository root, `python publication/figures.py` writes just five files to `publication/artwork/`: **Fig1.tif, Fig2.tif, Fig3.tif, FigS1.tif, FigS2.tif**. The GitHub artifact is retained for up to 30 days; the script and inputs remain in the repository.
+Use [GitHub Actions or Python 3.12](../README.md#reproduce-the-figures-and-table-s3). The [manual workflow](../.github/workflows/figures.yml) and the notebook call the same plotting code. From the repository root, `python publication/figures.py` writes five files to `publication/artwork/` (**Fig1.tif, Fig2.tif, Fig3.tif, Fig4.tif, FigS1.tif**) and rebuilds [Table S3](table_s3.csv). The GitHub artifact is retained for up to 30 days; the script and inputs remain in the repository.
 
 Source: [evaluation rows](data/per_parent_task.csv), [input audit](data/input_errors.csv) and [parent structures](../data/comparison_panel.csv). Input checksums are verified before plotting. The program draws directly at 174 mm width and 1,200 dpi, checks each losslessly compressed 8-bit RGB TIFF, and keeps captions in the manuscript. No existing plots, Word files, generation logs or new sampling are needed.
 
 | Figure | Parents | What is plotted |
 |---|---:|---|
-| 1 | 48 | Mean success and strict success at K = 10, 100, 500 and 1,000. “All” uses the complete output, not a common budget. |
-| 2 | 48 | Nine requests at the first 100 outputs. The preview above uses the same values in a different layout. |
-| 3 | 1 | CHEMBL14562 and five top-ranked HBD +1, HBA 0 matches. The parent was selected using Scaffold-tuner results. Other settings use seed 1042. |
+| 1 | 48 | (a) Mean number of unique eligible products per parent and request (log scale; Table S2). (b) Success and strict success with all outputs (Table 1). The first four settings reused each pool across nine requests; RL generated a separate pool per request. Pool size does not measure computational cost. |
+| 2 | 48 | Mean success and strict success (%) at K = 10, 100, 500 and 1,000. Panel a uses the reported order; panel b gives expected rates for random draws from the final unique pool. Colors and symbols identify settings. Solid lines show success, dashed lines strict success. Points are offset horizontally within each K to separate the 95% parent-bootstrap intervals. Table 1 reports complete outputs. |
+| 3 | 48 | Nine requests at the first 100 outputs. The preview above uses the same values in a different layout. |
+| 4 | 1 | CHEMBL14562 and five top-ranked HBD +1, HBA 0 matches. The parent was selected using Scaffold-tuner results. Other settings use seed 1042. |
 | S1 | 50 | Four fixed output limits, including both failed inputs as non-successes. |
-| S2 | 48 | Similarity of top-ranked matches from successful runs. Gaussian density with reflection at 0 and 1, bandwidth 0.04; black ticks show medians. |
 
-For S2, a parent can contribute once per request for Scaffold-tuner and up to three times for the other settings. The curves describe selected hits, not success rates or independent replicates.
+[Table S3](table_s3.csv) gives the median, first and third quartiles and number of successful runs for the top-ranked match from all outputs, by request and setting (48 common parents). A parent can contribute once per request for Scaffold-tuner and up to three times for the other settings. These are conditional similarities, not success rates or independent replicates.
 
 <details>
-<summary>Archived PNG layouts (optional)</summary>
+<summary>Optional PNG exports</summary>
 
-`python publication/figures.py --png` reproduces the five pre-typesetting PNGs in `publication/figures/`. The print set uses the same values, with lowercase panel letters, revised contrast and type sizes.
+`python publication/figures.py --png` writes five PNG previews to `publication/figures/`.
 
 `python publication/figures.py --earlier` writes four files to `publication/figures_earlier/`: two Scaffold-tuner edits (1), common-panel curves (2), the task heatmap (3) and full-panel curves (S1). It does not replace the current figures.
 
@@ -49,6 +49,6 @@ For S2, a parent can contribute once per request for Scaffold-tuner and up to th
 
 ### Review notebook
 
-With the same environment, install `jupyterlab` and open [analysis.ipynb](analysis.ipynb) in this directory. Run all cells to rebuild the five figures, this page from [guide.md](guide.md), the preview, [budget.csv](budget.csv) and [paired.csv](paired.csv). Only the summary table is displayed. To inspect Table 4, evaluate `report.table4()` in the same kernel. It uses [hba.csv](data/hba.csv); parent counts can overlap between rows.
+With the same environment, install `jupyterlab` and open [analysis.ipynb](analysis.ipynb) in this directory. Run all cells to rebuild the five figures, [Table S3](table_s3.csv), this page from [guide.md](guide.md), the preview, [budget.csv](budget.csv) and [paired.csv](paired.csv). Only the summary table is displayed. To inspect Table 4, evaluate `report.table4()` in the same kernel. It uses [hba.csv](data/hba.csv); parent counts can overlap between rows.
 
 The [generation pipeline](../REPRODUCE.md) is separate. The frozen results do not include model weights or raw generator logs.

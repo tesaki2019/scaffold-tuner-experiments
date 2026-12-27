@@ -21,12 +21,19 @@ jobs:
           python-version: '3.12'
       - name: Install plotting dependencies
         run: python -m pip install --quiet --disable-pip-version-check -r publication/requirements.txt
-      - name: Draw and verify five figures
-        run: python publication/figures.py
+      - name: Draw five figures and check Table S3
+        run: |
+          python publication/figures.py
+          git diff --exit-code -- publication/table_s3.csv
       - name: Downloadable figure set
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: JCAMD-figures
-          path: publication/artwork/*.tif
+          path: |
+            publication/artwork/Fig1.tif
+            publication/artwork/Fig2.tif
+            publication/artwork/Fig3.tif
+            publication/artwork/Fig4.tif
+            publication/artwork/FigS1.tif
           if-no-files-found: error
           retention-days: 30

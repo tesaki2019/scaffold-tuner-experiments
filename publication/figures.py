@@ -4,13 +4,72 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import patheffects
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
+from matplotlib.path import Path as MarkerPath
 import numpy as np
 
 from artwork import save, verify
-from report import HERE, LIMITS, budgets, figure, labels, names, panels, tasks
+from report import HERE, LIMITS, budgets, figure, labels, names, panels, tasks, write_table_s3
 from structures import plot_structures
+
+
+# Consistent encodings across the common-panel plots.
+COLORS = ['#007B62', '#C84D04', '#995099', '#236FC1', '#293441']
+MARKERS = 'os^vD'
+
+
+def final_summary(common):
+    """Means per parent and request, not a sum of nine candidate pools."""
+    cols = ['n_unique', 'success', 'strict_success']
+    cells = common.groupby(['method', 'parent_id', 'task'])[cols].mean()
+    assert cells.notna().all().all() and cells.groupby(level=0).size().eq(48 * 9).all()
+    means = cells.groupby(level=0).mean().loc[names]
+    means[['success', 'strict_success']] *= 100
+    return means
+
+
+def plot_final(common, output):
+    """Figure 1: eligible pool sizes and final rates for the same 48 parents."""
+    data = final_summary(common)
+    fig, (pool, rate) = plt.subplots(1, 2, figsize=(174/25.4, 100/25.4))
+    fig.subplots_adjust(left=.193, right=.967, bottom=.171, top=.812, wspace=.18)
+    ink = '#1A2F3C'
+    for ax, title in zip((pool, rate), ('a   Candidate pool size', 'b   Final success rates')):
+        ax.set_title(title, loc='left', pad=31, fontsize=11)
+        ax.set_ylim(4.53, -.65)
+        ax.set_yticks(range(5), labels if ax is pool else [])
+        ax.tick_params(length=0, labelsize=9, pad=6)
+        ax.grid(axis='x', color='#D2DFE4', lw=.55)
+        for y in (1, 3):
+            ax.axhspan(y-.5, y+.5, color='#F2F6F8', lw=0, zorder=-1)
+    pool.set_xscale('log')
+    pool.set_xlim(100, 10000)
+    pool.set_xticks([100, 300, 1000, 3000, 10000], ['100', '300', '1,000', '3,000', '10,000'])
+    pool.minorticks_off()
+    pool.set_xlabel('Unique eligible products (log scale)', fontsize=9, labelpad=8)
+    rate.set_xlim(0, 100)
+    rate.set_xticks(range(0, 101, 20))
+    rate.set_xlabel('Mean parent success (%)', fontsize=9, labelpad=8)
+    key = [Line2D([], [], marker='o', ls='none', ms=5, mew=1.3, color=ink,
+                  mfc=face, label=lab) for face, lab in [(ink, 'Success'), ('white', 'Strict success')]]
+    rate.legend(handles=key, loc='lower left', bbox_to_anchor=(0, 1.012), borderaxespad=0,
+                ncol=2, frameon=False, fontsize=8.8, handlelength=1, handletextpad=.4)
+    for i, (count, success, strict) in enumerate(data.to_numpy()):
+        c = COLORS[i]
+        point = dict(marker=MARKERS[i], ms=6.2, mew=1.35, mec=c, ls='none', zorder=3)
+        pool.plot(count, i, mfc=c, **point)
+        left = count > 3000
+        pool.annotate(f'{count:,.1f}', (count, i), xytext=(-8 if left else 8, 0),
+                      textcoords='offset points', va='center', ha='right' if left else 'left',
+                      color=ink, fontsize=9)
+        rate.plot([strict, success], [i, i], color=c, lw=1.5)
+        for x, face in ((strict, 'white'), (success, c)):
+            rate.plot(x, i, mfc=face, **point)
+            rate.annotate(f'{x:.2f}', (x, i), xytext=(0, 6), textcoords='offset points',
+                          va='bottom', ha='center', color=ink, fontsize=8.6)
+    save(fig, output, 480)
 
 
 def plot_limits(budget, output):
@@ -66,53 +125,82 @@ def task_rates(common, metric):
     return rates.loc[tasks, names] * 100
 
 
-def plot_curves(budget, common, output):
-    """Figure 1: four limits, followed by a distinct point for complete output."""
-    press = output.suffix == '.tif'
-    fig, axes = plt.subplots(5, 2, figsize=(7.4, 5.25))
-    fig.subplots_adjust(left=.212, right=.992, bottom=.104, top=.858, hspace=.192, wspace=.09)
-    styles = [('Success', 'o', '#006C70'), ('Strict success', 's', '#BD4800')]
-    handles = [Line2D([0], [0], label=t, marker=m, color=c, ms=4.3, lw=1.5)
-               for t, m, c in styles]
-    fig.legend(handles=handles, ncol=2, bbox_to_anchor=(.598, .988 if press else .999), loc='upper center',
-               frameon=False, fontsize=10.1, borderpad=0, borderaxespad=.08)
-    short = ['Scaffold-tuner', 'CReM', 'MMPA', 'LibINVENT\nprior', 'LibINVENT\n+ RL']
-    keys = ['prefix', 'strict_prefix', 'random', 'strict_random']
-    means = budget.groupby(['method', 'k'])[keys].mean() * 100
-    final = [task_rates(common, m).mean() for m in ('success', 'strict_success')]
-    for i, method in enumerate(names):
-        vals = means.loc[method].loc[list(LIMITS)]
-        for j, which in enumerate(['prefix', 'random']):
-            ax = axes[i, j]
-            if i == 0:
-                part = ('ab' if press else 'AB')[j]
-                title = ['First K outputs', 'Random K from final pool'][j]
-                ax.set_title(f'{part}   {title}', pad=8, fontsize=10)
-            ax.set(xlim=(-.15, 4.66), ylim=(-9, 109))
-            ax.axvspan(3.61, 4.67, color='#eaf0f3', lw=0, zorder=-2)
-            ax.set_yticks([0, 50, 100], ['0', '50', '100'] if not j else ['']*3)
-            ticks = [f'{k:,}' for k in LIMITS] + ['All']
-            ax.set_xticks([0, 1, 2, 3, 4.14], ticks if i == 4 else ['']*5)
-            ax.tick_params(axis='both', length=0, labelsize=8.35, pad=3)
-            if not j:
-                ax.text(-.175, .5, short[i], ha='right', va='center', weight='semibold',
-                        fontsize=9.2, transform=ax.transAxes)
-            ax.grid(axis='y', color='#D8E3E7', lw=.65)
-            for k, (_, marker, color) in enumerate(styles):
-                key = 'strict_' + which if k else which
-                ax.plot(range(4), vals[key], marker=marker, color=color, markeredgewidth=.35,
-                        markeredgecolor='white', markersize=4.9, lw=1.65)
-                ax.plot([4.14], [final[k][method]], marker=marker, color=color, markersize=5.4,
-                        markeredgewidth=.35, markeredgecolor='white')
-            if i == 4:
-                ax.get_xticklabels()[-1].set_weight('bold')
-    fig.text(.6, .009, 'Output limit, K', ha='center', va='bottom', fontsize=9.4)
-    fig.text(.014, .924, 'Mean rate (%)', ha='left', va='center', fontsize=9.3, weight='semibold')
+def rate_intervals(common):
+    """Pointwise intervals for Fig. 2; use the same parent draws as Table 3."""
+    cols = [f'{mode}_{k}' for mode in ('prefix', 'random') for k in LIMITS]
+    keys = cols + ['strict_' + c for c in cols]
+    # All nine requests and all observed seeds travel with a sampled parent.
+    by_parent = common.groupby(['method', 'parent_id'])[keys].mean()
+    parents = sorted(common.parent_id.unique())
+    n = len(parents)
+    assert n == 48 and common.groupby(['method', 'seed', 'parent_id']).size().eq(9).all()
+    draw = np.random.default_rng(20261222).integers(n, size=(20_000, n))
+    estimates = {}
+    for method in names:
+        x = by_parent.loc[method].loc[parents].to_numpy() * 100
+        samples = x[draw].mean(axis=1)
+        bounds = np.quantile(samples, [.025, .975], axis=0)
+        for key, mean, lo, hi in zip(keys, x.mean(axis=0), *bounds):
+            estimates[method, key] = (mean, lo, hi)
+    return estimates
+
+
+def plot_curves(common, output):
+    """Figure 2: each panel compares the same five settings at four fixed K values."""
+    rates = rate_intervals(common)
+    colors, marks = COLORS, MARKERS
+    ink = '#1A2F3C'
+    fig, axes = plt.subplots(2, 1, figsize=(174/25.4, 225/25.4))
+    fig.subplots_adjust(left=.105, right=.985, top=.865, bottom=.072, hspace=.285)
+
+    methods = [Line2D([], [], color=c, marker=m, lw=1.5, ms=5.2, label=lab)
+               for c, m, lab in zip(colors, marks, labels)]
+    fig.legend(handles=methods, ncol=5, loc='upper center', bbox_to_anchor=(.5, .994),
+               frameon=False, fontsize=9.4, handlelength=1.75, handletextpad=.55,
+               borderaxespad=.1, columnspacing=1.5)
+    bar = MarkerPath([(-.33, -.5), (.33, -.5), (0, -.5), (0, .5), (-.33, .5), (.33, .5)])
+    measures = [
+        Line2D([], [], color=ink, lw=1.4, label='Success'),
+        Line2D([], [], color=ink, lw=1.4, ls='--', label='Strict success'),
+        Line2D([], [], marker=bar, color=ink, ls='none', mfc='none', ms=9, label='95% CI')]
+    fig.legend(handles=measures, ncol=3, loc='upper center', bbox_to_anchor=(.5, .959),
+               frameon=False, fontsize=9.35, handlelength=2.5, columnspacing=2.1)
+    fig.add_artist(Line2D([.022, .985], [.918, .918], transform=fig.transFigure,
+                          color='#B6C7CE', lw=.6))
+
+    x = np.arange(len(LIMITS))
+    # Horizontal separation only: the five estimates at each tick use the same K.
+    offsets = np.linspace(-.138, .138, len(names))
+    halo = [patheffects.withStroke(linewidth=2.3, foreground='white')]
+    for ax, key, title in zip(axes, ('prefix', 'random'),
+                              ('a   First K outputs', 'b   Random draws from the final pool')):
+        ax.set_title(title, loc='left', fontsize=11.5, pad=9)
+        ax.set(xlim=(-.30, len(x)-.70), ylim=(-2, 100))
+        ax.set_yticks(range(0, 101, 10))
+        ax.set_ylabel('Mean success rate (%)', fontsize=10, labelpad=7)
+        ax.set_xticks(x, [f'{k:,}' for k in LIMITS])
+        ax.tick_params(axis='both', labelsize=9, length=0, pad=5)
+        ax.grid(axis='y', lw=.5, color='#D1DCE1')
+        for center in x:
+            ax.axvspan(center-.19, center+.19, color='#F2F6F8', lw=0, zorder=-1)
+        for i, method in enumerate(names):
+            for strict in (False, True):
+                col = ('strict_' if strict else '') + key
+                y, lo, hi = np.array([rates[method, f'{col}_{k}'] for k in LIMITS]).T
+                c = colors[i]
+                ax.plot(x+offsets[i], y, color=c, lw=1.35, ls='--' if strict else '-', zorder=2)
+                _, caps, bars = ax.errorbar(x+offsets[i], y, yerr=[y-lo, hi-y], fmt='none',
+                                            ecolor=c, capsize=2.2, capthick=1, elinewidth=1, zorder=3)
+                for item in (*caps, *bars):
+                    item.set_path_effects(halo)
+                ax.plot(x+offsets[i], y, ls='none', marker=marks[i], ms=4.3, mew=1, mec=c,
+                        mfc='white' if strict else c, zorder=4, path_effects=halo)
+    axes[1].set_xlabel('Limit, K', fontsize=10, labelpad=6)
     save(fig, output, 480)
 
 
 def plot_tasks(common, output):
-    """Figure 2: requested and strict success within the first 100 reported rows."""
+    """Figure 3: requested and strict success within the first 100 reported rows."""
     press = output.suffix == '.tif'
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.15))
     fig.subplots_adjust(left=.167, right=.989 if press else .996, top=.875, bottom=.111, wspace=.04)
@@ -144,65 +232,11 @@ def plot_tasks(common, output):
     save(fig, output, 480)
 
 
-X = np.linspace(0., 1., 501)
-
-
-def density(values, h=0.04):
-    """Gaussian kernels reflected across both boundaries and normalized on [0, 1]."""
-    centers = np.concatenate((values, -values, 2 - values))
-    y = np.exp(-0.5 * ((X[:, None] - centers) / h)**2).sum(axis=1)
-    return y / np.trapezoid(y, X)
-
-
-def plot_similarity(common, output):
-    """Figure S2: one top-ranked match per successful run, not a seed mean."""
-    hits = common.loc[common.success]
-    assert common.success.equals(common.top1_similarity.notna())
-    assert hits.top1_similarity.between(0, 1).all()
-    values = {key: group.top1_similarity.to_numpy()
-              for key, group in hits.groupby(['task', 'method'])}
-    order = [tasks[i] for i in (0, 7, 8, 2, 4, 6, 1, 3, 5)]
-    colors = ['#006c70', '#a74610', '#755091', '#336ca5', '#435466']
-    curves = {key: density(v) for key, v in values.items()}
-    height = 0.90 / max(y.max() for y in curves.values())  # Same scale throughout.
-    ink = '#172f3e'
-    fig, axes = plt.subplots(3, 3, figsize=(7.5, 6.55))
-    fig.subplots_adjust(left=.162, right=.951, top=.946, bottom=.092,
-                        hspace=.415, wspace=.318)
-    for j, (ax, task) in enumerate(zip(axes.flat, order)):
-        ax.set(xlim=(0, 1), ylim=(-.09, 5.0), yticks=[])
-        ax.set_xticks([0, .25, .5, .75, 1], ['0', '0.25', '0.5', '0.75', '1'])
-        ax.tick_params(axis='x', length=0, pad=3, labelsize=8.5, colors=ink)
-        ax.spines[:].set_visible(False)
-        ax.grid(axis='x', color='#dfe6ea', linewidth=.55)
-        ax.set_axisbelow(True)
-        ax.set_title(task.replace('-', '−'), fontsize=10.25, color=ink, weight='bold', pad=6)
-        ax.text(1.155, 5.1, 'n', ha='right', va='bottom', fontsize=9,
-                color=ink, fontstyle='italic')
-        for i, (method, label, color) in enumerate(zip(names, labels, colors)):
-            key = task, method
-            y, base = curves[key] * height, 4 - i
-            median = np.median(values[key])
-            ax.axhline(base, lw=.5, color='#afc1cb')
-            ax.fill_between(X, base, base+y, color=color, alpha=.32, lw=0)
-            ax.plot(X, base+y, color=color, lw=1.18)
-            ax.vlines(median, base-.035, base+np.interp(median, X, y)+.06,
-                      color='#111111', lw=1.45, zorder=4)
-            if j % 3 == 0:
-                ax.text(-.055, base+.28, label, ha='right', va='center',
-                        color=ink, fontsize=9.15)
-            ax.text(1.155, base+.28, str(len(values[key])), ha='right',
-                    va='center', color=ink, fontsize=8.6)
-    fig.text(.56, .012, 'Tanimoto similarity to the parent', ha='center',
-             va='bottom', fontsize=10.5, color=ink)
-    save(fig, output, 480)
-
-
 def write_figures(common, budget, *, edition='print'):
-    """Generate one complete set. The two archival PNG modes are optional."""
+    """Generate one complete set. Use PNG previews or the earlier set only on request."""
     folder = HERE / {'print': 'artwork', 'png': 'figures', 'earlier': 'figures_earlier'}[edition]
     press = edition == 'print'
-    numbers = ['1', '2', '3', 'S1'] + (['S2'] if edition != 'earlier' else [])
+    numbers = ['1', '2', '3', 'S1'] if edition == 'earlier' else ['1', '2', '3', '4', 'S1']
     full_k = budget[budget.panel == 'Full (50)']
     common_k = budget[budget.panel == 'Common (48)']
     with TemporaryDirectory(dir=HERE) as tmp, plt.ioff(), plt.rc_context(plt.rcParamsDefault):
@@ -218,10 +252,10 @@ def write_figures(common, budget, *, edition='print'):
                                  'xtick.color': '#243843', 'ytick.color': '#243843',
                                  **{f'axes.spines.{side}': False
                                     for side in ['top', 'bottom', 'left', 'right']}}):
-                plot_curves(common_k, common, paths['1'])
-                plot_tasks(common, paths['2'])
-            plot_structures(common, paths['3'])
-            plot_similarity(common, paths['S2'])
+                plot_final(common, paths['1'])
+                plot_curves(common, paths['2'])
+                plot_tasks(common, paths['3'])
+            plot_structures(common, paths['4'])
         if set(Path(tmp).iterdir()) != set(paths.values()):
             raise RuntimeError('Incomplete figure set; no files published.')
         if press:
@@ -238,11 +272,14 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
     options.add_argument('--png', action='store_const', dest='edition', const='png',
-                         help='Rebuild the five original Word PNGs instead of the print TIFFs.')
+                         help='Generate five PNG previews instead of the print TIFFs.')
     options.add_argument('--earlier', action='store_const', dest='edition', const='earlier',
                          help='Rebuild the four PNGs from the earlier manuscript instead.')
     parser.set_defaults(edition='print')
     args = parser.parse_args()
     data = panels()
     out = write_figures(data['Common (48)'], budgets(data), edition=args.edition)
-    print(f"Saved {4 if args.edition == 'earlier' else 5} figures in {out}")
+    if args.edition == 'print':
+        write_table_s3(data['Common (48)'])
+    count = 4 if args.edition == 'earlier' else 5
+    print(f"Saved {count} figures in {out}" + (" and Table S3 in publication/" if args.edition == 'print' else ""))

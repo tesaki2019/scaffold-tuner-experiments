@@ -1,6 +1,6 @@
 # Scaffold-tuner experiments
 
-[**Read the benchmark**](publication/README.md) · [Build figures on GitHub](#reproduce-the-three-main-figures-and-two-si-figures) · [Generation instructions](REPRODUCE.md) · [Scaffold-tuner v2.1.2](https://github.com/tesaki2019/scaffold-tuner/tree/v2.1.2)
+[**Read the benchmark**](publication/README.md) · [Build figures on GitHub](#reproduce-the-figures-and-table-s3) · [Generation instructions](REPRODUCE.md) · [Scaffold-tuner v2.1.2](https://github.com/tesaki2019/scaffold-tuner/tree/v2.1.2)
 
 We evaluated nine exact descriptor-change requests. Success means finding at least one matching candidate; strict success also fixes every other monitored count. These are parent–task success rates, not the percentage of molecules matching a request.
 
@@ -20,7 +20,7 @@ Scaffold-tuner had the highest mean success in the first 100 reported outputs, n
 
 **Input failures:** Only 7 of 13 scheduled runs completed without errors. Six LibINVENT runs had input errors for two parents. The [full 50-parent analysis](publication/README.md) counts them as failures; the common analysis excludes the same parents for every method. Both the common subset and the 100-output focus are exploratory. See [run status](publication/data/run_status.csv), [all cutoffs](publication/budget.csv) and [paired intervals](publication/paired.csv).
 
-### Reproduce the three main figures and two SI figures
+### Reproduce the figures and Table S3
 
 **On GitHub:** Actions → **Build manuscript figures** → **Run workflow** → `main`. Open the completed run and download **JCAMD-figures** under *Artifacts*. This manual workflow does not commit anything. Without write access, use a fork with Actions enabled or run locally.
 
@@ -33,7 +33,7 @@ python -m pip install -r publication/requirements.txt
 python publication/figures.py
 ```
 
-Both routes create the same five print TIFFs (174 mm, 1,200 dpi, RGB). Local output: `publication/artwork/` (ignored by Git).
+Both routes create five print TIFFs (Figures 1–4 and S1; 174 mm, 1,200 dpi, RGB) and regenerate [Table S3](publication/table_s3.csv). The workflow checks the CSV and uploads only the five figures. Use a fresh `publication/artwork/` folder to avoid mixing in older exports.
 See [figure definitions](publication/README.md#reproduce-the-figures) or use the [review notebook](publication/analysis.ipynb) to rebuild the summaries as well.
 
 ### Supporting analyses
