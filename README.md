@@ -1,6 +1,6 @@
 # Scaffold-tuner experiments
 
-[**Read the benchmark**](publication/README.md) · [Rebuild figures and tables](publication/analysis.ipynb) · [Generation instructions](REPRODUCE.md) · [Scaffold-tuner v2.1.2](https://github.com/tesaki2019/scaffold-tuner/tree/v2.1.2)
+[**Read the benchmark**](publication/README.md) · [Build figures on GitHub](#reproduce-the-three-main-figures-and-two-si-figures) · [Generation instructions](REPRODUCE.md) · [Scaffold-tuner v2.1.2](https://github.com/tesaki2019/scaffold-tuner/tree/v2.1.2)
 
 We evaluated nine exact descriptor-change requests. Success means finding at least one matching candidate; strict success also fixes every other monitored count. These are parent–task success rates, not the percentage of molecules matching a request.
 
@@ -20,16 +20,21 @@ Scaffold-tuner had the highest mean success in the first 100 reported outputs, n
 
 **Input failures:** Only 7 of 13 scheduled runs completed without errors. Six LibINVENT runs had input errors for two parents. The [full 50-parent analysis](publication/README.md) counts them as failures; the common analysis excludes the same parents for every method. Both the common subset and the 100-output focus are exploratory. See [run status](publication/data/run_status.csv), [all cutoffs](publication/budget.csv) and [paired intervals](publication/paired.csv).
 
-### Review without running generators
+### Reproduce the three main figures and two SI figures
 
-Open the report above. To reconstruct its table, figure and CSVs locally, use Python 3.12 from the repository root:
+**On GitHub:** Actions → **Build manuscript figures** → **Run workflow** → `main`. Open the completed run and download **JCAMD-figures** under *Artifacts*. This manual workflow does not commit anything. Without write access, use a fork with Actions enabled or run locally.
+
+**Locally:** run from the repository root with Python 3.12. Neither option runs a generator or requires model weights.
 
 ```bash
 python3.12 -m venv .review
 source .review/bin/activate
-python -m pip install -r publication/requirements.txt jupyterlab
-python -m jupyterlab publication/analysis.ipynb
+python -m pip install -r publication/requirements.txt
+python publication/figures.py
 ```
+
+Both routes create the same five print TIFFs (174 mm, 1,200 dpi, RGB). Local output: `publication/artwork/` (ignored by Git).
+See [figure definitions](publication/README.md#reproduce-the-figures) or use the [review notebook](publication/analysis.ipynb) to rebuild the summaries as well.
 
 ### Supporting analyses
 
@@ -40,6 +45,7 @@ python -m jupyterlab publication/analysis.ipynb
 5. [Sensitivity](comparison/05_sensitivity.ipynb) — nonzero starting counts, output caps and HBA −1 diagnostics.
 
 See [protocol](COMPARISON_PROTOCOL.md) and [environment setup](REPRODUCE.md). The public snapshot does not include raw generator logs, model weights or databases. Source: [ChEMBL](https://www.ebi.ac.uk/chembl/), EMBL-EBI.
+
 ### ChEMBL data provenance
 
 The [100,000 candidate records](data/chembl_parent_candidates.csv) were collected in summer 2026 using the ChEMBL web resource client. The timing is consistent with ChEMBL 37, but neither the exact retrieval date nor the database release was recorded. September 11, 2026 is the date of the [first commit containing this file](https://github.com/tesaki2019/scaffold-tuner-experiments/commit/b26ef2a), not the retrieval date.

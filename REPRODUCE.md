@@ -1,6 +1,6 @@
 # Reproducing the experiments
 
-For the published summaries use [the frozen report](publication/README.md). The following instructions are for a **separate clone**. Running generation or tuning writes local results, potentially replacing the supplied tables. Keep the original archive for comparison.
+For the manuscript and SI figures, use the [frozen report](publication/README.md#reproduce-the-figures) instead. The instructions below are for **regeneration in a separate clone**. Running generation or tuning writes local results, potentially replacing the supplied tables. Keep the original archive for comparison.
 
 ## Validation and tests
 
@@ -37,7 +37,7 @@ In the validation environment:
 python -m pip install 'crem==0.3.2'
 ```
 
-The fixed development panel (`data/optimization_panel.csv`, 50 parents) has no shared molecular identities or Murcko cores with the final 50-parent panel. The development search covers radius 1/2/3, max_size 4/8/12 and symmetric heavy-atom increment limits 2/5/10 (27 settings, three seeds). The same reference DB excludes all 1,000 holdout identities. Scaffold heavy atoms are protected; H replacement is allowed. Select one setting by macro target coverage, strict coverage, conditional top-1 similarity, then elapsed time (final tie: ascending parameter tuple). All configurations must finish without errors. This is a bounded search, not proof of global optimality. The final comparison reads the selected JSON and verifies the database hash. The grid results and heatmap belong in SI; tuned CReM belongs in the main comparison.
+The fixed development panel (`data/optimization_panel.csv`, 50 parents) has no shared molecular identities or Murcko cores with the final 50-parent panel. The development search covers radius 1/2/3, max_size 4/8/12 and symmetric heavy-atom increment limits 2/5/10 (27 settings, three seeds). The same reference DB excludes all 1,000 holdout identities. Scaffold heavy atoms are protected; H replacement is allowed. Select one setting by macro target coverage, strict coverage, conditional top-1 similarity, then elapsed time (final tie: ascending parameter tuple). All configurations must finish without errors. This is a bounded search, not proof of global optimality. The final comparison reads the selected JSON and verifies the database hash. The SI describes the development search. The main comparison uses the selected CReM setting.
 
 ```bash
 python comparison/optimization.py --method crem --workers 4

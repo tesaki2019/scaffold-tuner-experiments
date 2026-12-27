@@ -22,6 +22,33 @@ Four approaches, five settings, nine requests. **Success** means at least one ca
 - Scaffold-tuner v2.1.2 used one deterministic run. Other settings used seeds 1042–1044. CReM used radius 2, max_size 4, inc 5; RL used 32 steps. RL generated separately per request; the others reused parent pools. Output counts do not match compute, unique structures, or elapsed time. Core containment does not imply identical Murcko scaffolds.
 - Average seeds within each parent and task, then weight tasks and parents equally. Intervals resample paired parents 20,000 times (seed 20261222; percentile limits; ST minus comparator in percentage points). They condition on the observed seeds, without multiplicity adjustment. The common subset, 100-output focus and sensitivity analyses are exploratory; inspect all cutoffs. No activity or docking benefit was tested.
 
-### Reproduce the report
+### Reproduce the figures
 
-Open [analysis.ipynb](analysis.ipynb) in GitHub for the rendered results. To rerun, use Python 3.12 and install `python -m pip install -r requirements.txt` in this directory; open the notebook in Jupyter and run all cells. This rebuilds the table, figure and two CSVs from frozen evaluations, not molecular generation or input-error diagnosis. [Helper code](report.py) checks the source digest and panel integrity. [Report template](guide.md) contains fixed interpretation for this snapshot only. For generation and diagnostics, see the repository's [comparison scripts](../comparison/). The snapshot does not include models, reference databases or raw candidate streams.
+Use [GitHub Actions or Python 3.12](../README.md#reproduce-the-three-main-figures-and-two-si-figures). The [manual workflow](../.github/workflows/figures.yml) and the notebook call the same plotting code. From the repository root, `python publication/figures.py` writes just five files to `publication/artwork/`: **Fig1.tif, Fig2.tif, Fig3.tif, FigS1.tif, FigS2.tif**. The GitHub artifact is retained for up to 30 days; the script and inputs remain in the repository.
+
+Source: [evaluation rows](data/per_parent_task.csv), [input audit](data/input_errors.csv) and [parent structures](../data/comparison_panel.csv). Input checksums are verified before plotting. The program draws directly at 174 mm width and 1,200 dpi, checks each losslessly compressed 8-bit RGB TIFF, and keeps captions in the manuscript. No existing plots, Word files, generation logs or new sampling are needed.
+
+| Figure | Parents | What is plotted |
+|---|---:|---|
+| 1 | 48 | Mean success and strict success at K = 10, 100, 500 and 1,000. “All” uses the complete output, not a common budget. |
+| 2 | 48 | Nine requests at the first 100 outputs. The preview above uses the same values in a different layout. |
+| 3 | 1 | CHEMBL14562 and five top-ranked HBD +1, HBA 0 matches. The parent was selected using Scaffold-tuner results. Other settings use seed 1042. |
+| S1 | 50 | Four fixed output limits, including both failed inputs as non-successes. |
+| S2 | 48 | Similarity of top-ranked matches from successful runs. Gaussian density with reflection at 0 and 1, bandwidth 0.04; black ticks show medians. |
+
+For S2, a parent can contribute once per request for Scaffold-tuner and up to three times for the other settings. The curves describe selected hits, not success rates or independent replicates.
+
+<details>
+<summary>Archived PNG layouts (optional)</summary>
+
+`python publication/figures.py --png` reproduces the five pre-typesetting PNGs in `publication/figures/`. The print set uses the same values, with lowercase panel letters, revised contrast and type sizes.
+
+`python publication/figures.py --earlier` writes four files to `publication/figures_earlier/`: two Scaffold-tuner edits (1), common-panel curves (2), the task heatmap (3) and full-panel curves (S1). It does not replace the current figures.
+
+</details>
+
+### Review notebook
+
+With the same environment, install `jupyterlab` and open [analysis.ipynb](analysis.ipynb) in this directory. Run all cells to rebuild the five figures, this page from [guide.md](guide.md), the preview, [budget.csv](budget.csv) and [paired.csv](paired.csv). Only the summary table is displayed. To inspect Table 4, evaluate `report.table4()` in the same kernel. It uses [hba.csv](data/hba.csv); parent counts can overlap between rows.
+
+The [generation pipeline](../REPRODUCE.md) is separate. The frozen results do not include model weights or raw generator logs.

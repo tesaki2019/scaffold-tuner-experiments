@@ -5,26 +5,71 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+HERE = Path(__file__).resolve().parent
+LIMITS = (10, 100, 500, 1000)
 names = ['Scaffold-tuner','CReM (tuned)','MMPA (single-cut)','LibInvent prior only','LibInvent + RL']
 labels = ['Scaffold-tuner','CReM','MMPA','LibINVENT prior','LibINVENT + RL']
 tasks = ['HBD +1','HBD -1','HBA +1','HBA -1','RotB +1','RotB -1','AR +1','HBD +1, HBA 0','HBD +1, HBA +1']
 metrics = ['prefix_100','strict_prefix_100','random_100','strict_random_100','success','strict_success']
-headers = ['First 100','Strict','Random 100','Strict','All','Strict']
+
+
+def frozen_csv(path, digest):
+    if sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError(f'Expected the frozen input: {path.name}')
+    return pd.read_csv(path)
+
 
 def load():
-    path = Path('data/per_parent_task.csv')
-    assert sha256(path.read_bytes()).hexdigest() == 'f7b6ff6f489600fe64448b69bf07a2d21f5105ec103daef6c4973262c4786612'
-    d = pd.read_csv(path)
-    assert len(d)==5850 and not d.duplicated(['method','seed','parent_id','task']).any()
-    assert set(d.method)==set(names) and set(d.task)==set(tasks) and d.parent_id.nunique()==50
-    assert d.groupby(['method','seed']).size().eq(450).all()
+    """Read the published snapshot, independently of the current directory."""
+    d = frozen_csv(HERE / 'data/per_parent_task.csv',
+                   'f7b6ff6f489600fe64448b69bf07a2d21f5105ec103daef6c4973262c4786612')
+    assert len(d) == 5850 and not d.duplicated(['method', 'seed', 'parent_id', 'task']).any()
+    assert set(d.method) == set(names) and set(d.task) == set(tasks) and d.parent_id.nunique() == 50
+    assert d.groupby(['method', 'seed']).size().eq(450).all()
     assert d.success.equals(d.n_hits.gt(0)) and d.strict_success.equals(d.n_strict.gt(0))
-    assert (d.n_strict<=d.n_hits).all() and not d[metrics].isna().any().any()
-    errors = d[d.status!='completed']
-    assert len(errors)==108 and set(errors.method)==set(names[3:])
-    assert set(errors.parent_id)==set(pd.read_csv('data/input_errors.csv').parent_id)=={'CHEMBL308212','CHEMBL37731'}
+    assert (d.n_strict <= d.n_hits).all() and not d[metrics].isna().any().any()
+    errors = d[d.status != 'completed']
+    assert len(errors) == 108 and set(errors.method) == set(names[3:])
+    audit = frozen_csv(HERE / 'data/input_errors.csv',
+                       '30d88b23319552eb5814afa53f15c39acc7980e1ea63a6ef6f25546457850a1a')
+    assert set(errors.parent_id) == set(audit.parent_id) == {'CHEMBL308212', 'CHEMBL37731'}
     assert not errors[metrics].to_numpy().any()
     return d
+
+
+def panels():
+    """Keep input failures as misses in Full. Drop both parents for all methods in Common."""
+    full = load()
+    failed = full.loc[full.status != 'completed', 'parent_id']
+    common = full[~full.parent_id.isin(failed)]
+    assert common.parent_id.nunique() == 48 and len(common) == 48 * 9 * 13
+    return {'Full (50)': full, 'Common (48)': common}
+
+
+def budgets(panels):
+    """The frozen grid is balanced: each parent has the same seeds within a setting."""
+    keys = ['prefix', 'strict_prefix', 'random', 'strict_random']
+    rows = []
+    for panel, d in panels.items():
+        for k in LIMITS:
+            cols = [f'{key}_{k}' for key in keys]
+            rates = d.groupby(['method', 'task'])[cols].mean()
+            rows.append(rates.set_axis(keys, axis=1).assign(panel=panel, k=k))
+    return pd.concat(rows).reset_index()
+
+
+def table4():
+    """Optional HBA −1 diagnostic. HA denotes heteroatom count, not heavy atoms."""
+    h = frozen_csv(HERE / 'data/hba.csv',
+                   '1d3e7a97e328d37da1e7e61b33c6bceb41c3aa77fa5b4c473696ee184234c21c')
+    labels = {'HA': 'Heteroatoms', 'RotB': 'Rotatable bonds',
+              'HBD': 'Hydrogen-bond donors', 'AR': 'Aromatic rings'}
+    rows = []
+    for key, name in labels.items():
+        only = h['only_' + key]
+        rows.append([name, h['changed_' + key].sum(), only.sum(), only.gt(0).sum()])
+    return pd.DataFrame(rows, columns=['Count', 'Changed', 'Only other change', 'Parents'])
+
 
 def summary(panels):
     rows = ['| Panel | Method | First 100 | Strict | Random 100 | Strict | All | Strict |',
@@ -49,9 +94,9 @@ def intervals(panels):
                 lo,hi = np.quantile(x[idx].mean(axis=1),[.025,.975])
                 rows.append([panel,label,key,x.mean(),lo,hi])
     pd.DataFrame(rows,columns=['panel','comparator','metric','ST_minus_other_pp','low95','high95']).to_csv(
-        'paired.csv',index=False,float_format='%.4f')
+        HERE / 'paired.csv',index=False,float_format='%.4f')
 
-def figure(d):
+def figure(d, output=HERE / 'tasks.png'):
     fig, axes = plt.subplots(1,2,figsize=(12,5.5),sharey=True)
     fig.subplots_adjust(left=.17,right=.985,top=.84,bottom=.14,wspace=.07)
     for ax,metric,title in zip(axes,['prefix_100','strict_prefix_100'],['Requested changes','Requested changes + other counts fixed']):
@@ -66,5 +111,15 @@ def figure(d):
             ax.text(j,i,f'{v:.1f}',ha='center',va='center',color='white' if v>=62 else '#12243a',fontsize=10)
     fig.text(.17,.955,'First 100 outputs  /  Success (%)  /  48 common parents',fontsize=14,color='#18304a')
     fig.text(.17,.024,'ST = Scaffold-tuner     •     Prior and RL = LibINVENT modes     •     Darker cells indicate higher success.',fontsize=10)
-    fig.savefig('tasks.png',dpi=180)
+    fig.savefig(output,dpi=180)
     plt.close(fig)
+
+
+def rebuild_report(panels, budget):
+    """Rebuild the original public report files; the figures CLI never calls this."""
+    budget.to_csv(HERE / 'budget.csv', index=False, float_format='%.10g')
+    intervals(panels)
+    with plt.ioff(), plt.rc_context(plt.rcParamsDefault):
+        figure(panels['Common (48)'])
+    template = (HERE / 'guide.md').read_text(encoding='utf-8')
+    (HERE / 'README.md').write_text(template.replace('{{TABLE}}', summary(panels)), encoding='utf-8')

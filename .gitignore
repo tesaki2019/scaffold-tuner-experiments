@@ -58,3 +58,8 @@ comparison_runs/
 comparison_results/full_panel/
 resources/*.prior
 .review/
+
+# Locally reproduced manuscript and SI figures
+/publication/figures/
+/publication/figures_earlier/
+/publication/artwork/
